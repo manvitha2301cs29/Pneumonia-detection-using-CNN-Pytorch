@@ -1,119 +1,95 @@
-# Pneumonia-detection-using-CNN-Pytorch
-This project focuses on automated pneumonia detection from chest X-ray images using Deep Learning and Convolutional Neural Networks (CNNs) implemented in PyTorch. The goal is to classify chest X-ray images into Pneumonia and Normal categories with high accuracy by leveraging transfer learning with pre-trained CNN models.
-Pneumonia is a serious lung infection that can be life-threatening if not diagnosed early. Chest X-ray imaging is one of the most common diagnostic tools used by clinicians, but manual interpretation can be time-consuming and subjective.
+# Pneumonia Detection using CNN (ResNet-50 Transfer Learning)
 
-This project implements an end-to-end Deep Learning pipeline using PyTorch and Convolutional Neural Networks (CNNs) to automatically classify chest X-ray images into Pneumonia and Normal categories.
-The solution leverages transfer learning with pre-trained CNN architectures to achieve strong performance on a medically validated dataset.
+Binary medical image classification on chest X-rays using PyTorch and ResNet-50.
 
-🎯 Objectives
+---
 
-Build a robust binary image classification model for pneumonia detection
+## Project Structure
 
-Apply transfer learning to medical imaging data
+```
+pneumonia_detection/
+│
+├── config.py        # All hyperparameters and paths (edit this first)
+├── data.py          # Dataset loading, transforms, augmentation, DataLoaders
+├── model.py         # ResNet-50 transfer learning + custom FC head
+├── train.py         # Training loop, fine-tuning, checkpointing
+├── evaluate.py      # Metrics: accuracy, recall, F1, confusion matrix
+├── predict.py       # Single image inference
+├── utils.py         # Seed, checkpoint, AverageMeter, plotting
+├── requirements.txt
+└── README.md
+```
 
-Perform data preprocessing and augmentation to improve generalization
+---
 
-Train, evaluate, save, and reload PyTorch models
+## Dataset Structure
 
-Demonstrate a complete real-world deep learning workflow
+Download from [Kaggle: Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/paultimothymooney/chest-xray-pneumonia) and arrange as:
 
-📂 Dataset
+```
+data/
+  train/
+    NORMAL/
+    PNEUMONIA/
+  val/
+    NORMAL/
+    PNEUMONIA/
+  test/
+    NORMAL/
+    PNEUMONIA/
+```
 
-Source: Kaggle – Chest X-Ray Pneumonia Dataset
+---
 
-Total Images: 5,863
+## Setup
 
-Classes: Pneumonia, Normal
+```bash
+pip install -r requirements.txt
+```
 
-Image Type: Chest X-ray (Anterior–Posterior)
+---
 
-Patients: Pediatric (1–5 years old)
+## Usage
 
-Validation: Diagnoses confirmed by multiple expert radiologists
+### 1. Train the model
+```bash
+python train.py
+```
 
-🧠 Model Architecture
+### 2. Evaluate on test set
+```bash
+python evaluate.py
+```
 
-Base Model: Pre-trained CNN (Transfer Learning)
+### 3. Predict on a single X-ray
+```bash
+python predict.py path/to/xray.jpg
+```
 
-Framework: PyTorch
+---
 
-Loss Function: Cross-Entropy Loss
+## Transfer Learning Strategy
 
-Optimizer: Adam
+| Phase | Epochs | What's trained |
+|-------|--------|----------------|
+| Phase 1 | 1 → 5 | Only the new FC head (backbone frozen) |
+| Phase 2 | 6 → 20 | Entire network fine-tuned (lower LR for backbone) |
 
-Evaluation Metrics: Accuracy, Loss
+---
 
-Transfer learning enables faster convergence and better generalization on limited medical imaging data.
+## Key Design Decisions
 
-🔄 Project Pipeline
+- **Recall over Accuracy** — Missing a pneumonia case (false negative) is clinically dangerous, so recall is the primary metric.
+- **Weighted Loss** — Handles class imbalance between NORMAL and PNEUMONIA images.
+- **Modular structure** — Each file has one responsibility; easy to swap models or tune hyperparameters via `config.py`.
+- **Checkpointing** — Best model saved automatically based on validation accuracy.
 
-Dataset download and extraction from Kaggle
+---
 
-Data exploration and class distribution analysis
+## Results (Reference)
 
-Image preprocessing and normalization
-
-Data augmentation (rotation, flipping, resizing)
-
-Data loading using PyTorch DataLoader
-
-Model building using pre-trained CNN
-
-Training and validation
-
-Model evaluation on test data
-
-Saving and loading trained model
-
-🛠 Tech Stack
-
-Programming Language: Python
-
-Deep Learning Framework: PyTorch
-
-Libraries: torchvision, NumPy, Matplotlib
-
-Hardware: GPU (recommended)
-
-📊 Results
-Metric	                      Value
-
-Test Accuracy (Overall)     	 83%
-
-
-Class-wise Test Accuracy: 
-
-Class                        	Accuracy
-
-Normal (Class 0)	             64% (127 / 196)
-Pneumonia (Class 1)            94% (300 / 316)
-
-📌 Key Learnings
-
-Practical implementation of CNNs using PyTorch
-
-Importance of data augmentation in medical imaging
-
-Effective use of transfer learning
-
-End-to-end ML project structuring for production readiness
-
-🔮 Future Improvements
-
-Add Grad-CAM for model explainability
-
-Extend to multi-class classification (viral vs bacterial pneumonia)
-
-Deploy model using Flask/FastAPI
-
-Hyperparameter tuning for improved performance
-
-📚 References
-
-Deep Learning with PyTorch: Zero to GANs
-
-PyTorch Official Documentation
-
-Kaggle Chest X-Ray Pneumonia Dataset
-
-Analytics Vidhya PyTorch CNN Tutorials
+| Metric | Value |
+|--------|-------|
+| Test Accuracy | ~83% |
+| Pneumonia Recall | ~94% (300/316) |
+| Pretrained Model | ResNet-50 (ImageNet) |
